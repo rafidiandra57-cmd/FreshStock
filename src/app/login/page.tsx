@@ -2,22 +2,14 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Lock, ShieldCheck, KeyRound, UserPlus, ArrowLeft } from "lucide-react";
-
-const DEMO = [
-  { label: "Admin", email: "admin@freshstock.id" },
-  { label: "Supervisor", email: "supervisor@freshstock.id" },
-  { label: "Staf Gudang", email: "staff@freshstock.id" },
-  { label: "Pembelian", email: "procurement@freshstock.id" },
-  { label: "Auditor", email: "auditor@freshstock.id" },
-];
+import { Lock, KeyRound, UserPlus, ArrowLeft } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
   const [tab, setTab] = useState<"login" | "register" | "reset">("login");
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("admin@freshstock.id");
-  const [password, setPassword] = useState("Wms@2026!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [mfaCode, setMfaCode] = useState("");
   const [mfaRequired, setMfaRequired] = useState(false);
   const [resetToken, setResetToken] = useState("");
@@ -71,16 +63,10 @@ export default function LoginPage() {
 
         {tab === "login" && (
           <form onSubmit={handleLogin} className="mt-5 space-y-4">
-            <div><label className="block text-xs text-slate-300">Email</label><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" /></div>
-            <div><label className="block text-xs text-slate-300">Kata Sandi</label><input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" /></div>
+            <div><label className="block text-xs text-slate-300">Email</label><input type="email" required placeholder="nama@freshstock.id" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" /></div>
+            <div><label className="block text-xs text-slate-300">Kata Sandi</label><input type="password" required placeholder="Masukkan kata sandi" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" /></div>
             {mfaRequired && <div><label className="block text-xs text-amber-300">Kode 2FA (6 Digit)</label><input required maxLength={6} value={mfaCode} onChange={(e) => setMfaCode(e.target.value)} className="mt-1 w-full rounded-lg border border-amber-500/50 bg-slate-950 px-3 py-2 text-center font-mono text-white" /></div>}
-            <button type="submit" disabled={loading} className="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">{loading ? "Memverifikasi..." : "Masuk ke SmartStock"}</button>
-            <div className="border-t border-slate-800 pt-4">
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-400"><ShieldCheck className="h-3.5 w-3.5 text-indigo-400" /> Akun Demo (Sandi: <code className="text-slate-200">Wms@2026!</code>)</div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {DEMO.map((acc) => <button key={acc.email} type="button" onClick={() => { setEmail(acc.email); setPassword("Wms@2026!"); setMfaRequired(false); }} className="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] text-slate-300 hover:border-indigo-500 hover:text-white">{acc.label}</button>)}
-              </div>
-            </div>
+            <button type="submit" disabled={loading} className="w-full rounded-lg bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500">{loading ? "Memverifikasi..." : "Masuk ke FreshStock"}</button>
           </form>
         )}
         {tab === "register" && (
