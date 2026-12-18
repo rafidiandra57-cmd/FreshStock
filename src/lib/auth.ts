@@ -84,16 +84,26 @@ export async function getAuthContext(req: NextRequest): Promise<AuthContext | nu
   if (!payload) return null;
 
   const db = getDb();
-  const session = db.user_sessions.find((s) => s.id === payload.sessionId && s.userId === payload.sub && !s.revokedAt && new Date(s.expiresAt).getTime() > Date.now());
-  if (!session) return null;
-  const user = db.users.find((u) => u.id === session.userId && u.isActive && !u.deletedAt);
-  if (!user) return null;
-  const role = db.roles.find((r) => r.id === user.roleId);
+  const session = db.user_sessions.find((s) => s.id === payload.sessionId && s.userId === payload.sub);
+  // If session exists on this instance and was explicitly revoked or expired, reject it
+  if (session && (session.revokedAt || new Date(session.expiresAt).getTime() <= Date.now())) {
+    return null;
+  }
+
+  const user = db.users.find((u) => u.id === payload.sub && u.isActive && !u.deletedAt);
+  const role = user
+    ? db.roles.find((r) => r.id === user.roleId)
+    : db.roles.find((r) => r.code === payload.role);
   if (!role) return null;
 
   const permIds = new Set(db.role_permissions.filter((rp) => rp.roleId === role.id).map((rp) => rp.permissionId));
   return {
-    userId: user.id, email: user.email, name: user.name, roleCode: role.code, roleName: role.name,
-    sessionId: session.id, permissions: db.permissions.filter((p) => permIds.has(p.id)).map((p) => p.code),
+    userId: user?.id ?? payload.sub,
+    email: user?.email ?? payload.email,
+    name: user?.name ?? payload.name,
+    roleCode: role.code,
+    roleName: role.name,
+    sessionId: payload.sessionId,
+    permissions: db.permissions.filter((p) => permIds.has(p.id)).map((p) => p.code),
   };
 }
