@@ -50,7 +50,7 @@ export interface LocalDatabase {
   stock_movements: DbStockMovement[]; stock_opnames: DbStockOpname[]; audit_logs: DbAuditLog[];
 }
 
-const DB_DIR = path.join(process.cwd(), "data");
+const DB_DIR = process.env.VERCEL ? "/tmp/freshstock-data" : path.join(process.cwd(), "data");
 const DB_FILE = path.join(DB_DIR, "smartstock-local-db.json");
 const globalStore = globalThis as unknown as { __wmsDb?: LocalDatabase };
 

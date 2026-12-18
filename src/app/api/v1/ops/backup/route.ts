@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
   try {
     const { auth, errorResponse } = await requirePermission(req, "ops:backup");
     if (errorResponse) return errorResponse;
-    const backupDir = path.join(process.cwd(), "backups");
+    const backupDir = process.env.VERCEL ? "/tmp/freshstock-backups" : path.join(process.cwd(), "backups");
     fs.mkdirSync(backupDir, { recursive: true });
     const fileName = `smartstock-snapshot-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
     const payload = JSON.stringify({ createdAt: new Date().toISOString(), data: getDb() }, null, 2);
